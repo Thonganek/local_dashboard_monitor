@@ -237,7 +237,7 @@
   <section class="card" id="lic-card">
     <header class="card-head h-purple"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h2>สิทธิ์การใช้งานของหน่วยบริการ (ใช้งานได้ / ระงับ)</h2><small id="lic-note"></small></header>
     <div class="card-body">
-      <div class="table-tools"><span>หน่วยใหม่ขึ้นเป็น “รออนุมัติ” เมื่อกดเข้าสู่ระบบครั้งแรก และเข้าใช้งานไม่ได้จนกว่าจะอนุมัติ · สิทธิ์นับต่อหน่วย ใช้ร่วมกันทั้ง Local Dashboard และ Hospital Monitor · อนุมัติครั้งละ 1 ปี (ต่ออายุนับต่อจากวันสุดท้ายเดิม) · เลยวันสุดท้ายแล้วเข้าสู่ระบบไม่ได้</span></div>
+      <div class="table-tools"><span>หน่วยใหม่ขึ้นเป็น “รออนุมัติ” เมื่อกดเข้าสู่ระบบครั้งแรก และเข้าใช้งานไม่ได้จนกว่าจะอนุมัติ · <b id="lic-scope"></b> · อนุมัติครั้งละ 1 ปี (ต่ออายุนับต่อจากวันสุดท้ายเดิม) · เลยวันสุดท้ายแล้วเข้าสู่ระบบไม่ได้</span></div>
       <p class="lic-message" id="lic-message" role="status" hidden></p>
       <div class="table-wrap"><table id="lic-table" aria-label="สิทธิ์การใช้งานของหน่วยบริการ"><thead></thead><tbody></tbody></table></div>
     </div>
@@ -281,7 +281,7 @@
   <section class="card">
     <header class="card-head h-blue"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></span><h2>รายการการติดตั้งทั้งหมด</h2><small id="table-note"></small></header>
     <div class="card-body">
-      <div class="table-tools"><span>กดหัวคอลัมน์เพื่อเรียง · กดแถวเพื่อดูรายละเอียดและประวัติการส่ง · ปุ่มใช้งานได้ / ระงับ มีผลกับทุกเครื่องของหน่วยนั้น</span></div>
+      <div class="table-tools"><span>กดหัวคอลัมน์เพื่อเรียง · กดแถวเพื่อดูรายละเอียดและประวัติการส่ง · ปุ่มใช้งานได้ / ระงับ มีผลกับทุกเครื่องที่ใช้โปรแกรมเดียวกันของหน่วยนั้น</span></div>
       <p class="lic-message" id="table-message" role="status" hidden></p>
       <div class="table-wrap"><table id="table" aria-label="รายการการติดตั้ง"><thead></thead><tbody></tbody></table></div>
     </div>
@@ -460,7 +460,7 @@
       else if (status === "approved" && left != null && left < SOON_DAYS) key = "soon";
       return {
         raw: l, code: text(l.hospcode), unit: text(l.unit_name) || "(ไม่ระบุชื่อหน่วย)", district: text(l.district), province: text(l.province),
-        region: text(l.region) ? String(parseInt(text(l.region), 10) || text(l.region)) : "", status, key, until, left,
+        region: text(l.region) ? String(parseInt(text(l.region), 10) || text(l.region)) : "", status, key, until, left, app: text(l.app_name),
         approved: date(l.approved_at), requested: date(l.requested_at), checked: date(l.last_check), checks: num(l.check_count) || 0,
         contact: text(l.contact_name), phone: text(l.phone), note: text(l.note),
       };
@@ -622,7 +622,7 @@
       ["พร้อมใช้งาน", nf.format(ready), pct(ready), `Local AI ${nf.format(by("ready"))} · Hospital Monitor ${nf.format(by("dash_ready"))}`, "#15803d"],
       ["ยังไม่พร้อมใช้งาน", nf.format(notReady), pct(notReady), `ไม่มีโมเดล ${by("no_model")} · Ollama ไม่เปิด ${by("ollama_stopped")} · ไม่มี Ollama ${by("no_ollama")} · ต่อ HOSxP ไม่ได้ ${by("dash_db_down")} · งานอัตโนมัติหยุด ${by("dash_job_late")}`, "#c2410c"],
       ["ส่งข้อมูลใน 7 วัน", nf.format(recent), pct(recent), `ขาดการติดต่อเกิน 7 วัน ${nf.format(lost)} เครื่อง`, "#0E7490"],
-      ["รออนุมัติการใช้งาน", nf.format(lic("pending")), "หน่วย", `หมดอายุ ${nf.format(lic("expired"))} · ใกล้หมดอายุ ${nf.format(lic("soon"))} · ใช้งานได้ ${nf.format(lic("approved") + lic("soon"))}`, lic("pending") ? "#b45309" : "#6d28d9"],
+      ["รออนุมัติการใช้งาน", nf.format(lic("pending")), "สิทธิ์", `หมดอายุ ${nf.format(lic("expired"))} · ใกล้หมดอายุ ${nf.format(lic("soon"))} · ใช้งานได้ ${nf.format(lic("approved") + lic("soon"))}`, lic("pending") ? "#b45309" : "#6d28d9"],
       ["ติดตั้งใหม่ 30 วัน", nf.format(month), "เครื่อง", `ใน 7 วันล่าสุด ${nf.format(week)} เครื่อง`, "#be185d"],
     ];
     $("kpis").replaceChildren(...tiles.map(([label, value, unit, note, color]) => {
@@ -1064,7 +1064,8 @@
   }
 
   // ------------------------------------------------------------------ table
-  function licenceOf(r) { return state.licences.find((l) => l.code === r.hospcode); }
+  // l.app ว่าง = Web app ก่อน Code.gs 1.5.0: สิทธิ์เดียวใช้ทุกโปรแกรมของหน่วย
+  function licenceOf(r) { return state.licences.find((l) => l.code === r.hospcode && (!l.app || l.app === r.app)); }
   const COLUMNS = [
     ["unit", "หน่วยบริการ", (r) => r.unit, (r) => { const td = el("td"); td.append(el("strong", "", r.unit), el("small", "", r.hospcode ? `รหัส ${r.hospcode}` : "ไม่ระบุรหัส")); return td; }],
     ["place", "ที่ตั้ง", (r) => `${r.province} ${r.district} ${r.subdistrict}`, (r) => { const td = el("td"); td.append(el("span", "", r.subdistrict ? `ต.${r.subdistrict}` : "—"), el("small", "", `${r.district ? `อ.${r.district} ` : ""}จ.${r.province}`)); return td; }],
@@ -1089,10 +1090,10 @@
   // ------------------------------------------------------------------ licences: approve, renew, suspend
   function licenceView() {
     const q = $("f-search").value.trim().toLowerCase();
-    const region = $("f-region").value, province = $("f-province").value;
-    return state.licences.filter((l) => (!region || l.region === region) && (!province || l.province === province)
+    const region = $("f-region").value, province = $("f-province").value, app = $("f-app").value;
+    return state.licences.filter((l) => (!app || !l.app || l.app === app) && (!region || l.region === region) && (!province || l.province === province)
       && (!q || [l.unit, l.code, l.contact, l.district, l.province, l.phone].join(" ").toLowerCase().includes(q)))
-      .sort((a, b) => LICENCE[a.key].rank - LICENCE[b.key].rank || (a.left ?? 1e9) - (b.left ?? 1e9) || a.unit.localeCompare(b.unit, "th"));
+      .sort((a, b) => LICENCE[a.key].rank - LICENCE[b.key].rank || (a.left ?? 1e9) - (b.left ?? 1e9) || a.unit.localeCompare(b.unit, "th") || a.app.localeCompare(b.app));
   }
   function nextUntil(l) {
     const running = l.status === "approved" && l.until && l.until >= state.today;
@@ -1101,9 +1102,10 @@
   function renderLicences() {
     const list = licenceView();
     const pending = state.licences.filter((l) => l.key === "pending").length;
-    $("lic-note").textContent = state.licences.length ? `${nf.format(state.licences.length)} หน่วย${pending ? ` · รออนุมัติ ${nf.format(pending)}` : ""}` : "";
+    $("lic-note").textContent = state.licences.length ? `${nf.format(new Set(state.licences.map((l) => l.code)).size)} หน่วย · ${nf.format(state.licences.length)} สิทธิ์${pending ? ` · รออนุมัติ ${nf.format(pending)}` : ""}` : "";
+    $("lic-scope").textContent = state.licences.some((l) => !l.app) ? "ยังแยกรายโปรแกรมไม่ได้ เพราะ Web app เก่ากว่า Code.gs 1.5.0: ปุ่มมีผลกับทุกโปรแกรมของหน่วย" : "สิทธิ์แยกรายโปรแกรม: ระงับโปรแกรมหนึ่ง อีกโปรแกรมของหน่วยเดียวกันยังใช้ได้";
     const head = el("tr");
-    ["หน่วยบริการ", "ที่ตั้ง", "สิทธิ์การใช้งาน", "ขอใช้งานเมื่อ", "ตรวจสิทธิ์ล่าสุด", "เครื่อง", "ผู้ประสานงาน", "จัดการ"].forEach((label) => head.append(el("th", "", label)));
+    ["หน่วยบริการ", "โปรแกรม", "ที่ตั้ง", "สิทธิ์การใช้งาน", "ขอใช้งานเมื่อ", "ตรวจสิทธิ์ล่าสุด", "เครื่อง", "ผู้ประสานงาน", "จัดการ"].forEach((label) => head.append(el("th", "", label)));
     $("lic-table").tHead.replaceChildren(head);
     const body = $("lic-table").tBodies[0];
     if (!list.length) {
@@ -1111,7 +1113,7 @@
       const td = el("td", "", state.licences.length ? "ไม่มีหน่วยที่ตรงกับตัวกรอง"
         : state.oldScript && !state.demo ? "Web app ยังเป็น Code.gs รุ่นก่อนมีสิทธิ์การใช้งาน: วาง Code.gs ใหม่ → รัน setupSheets → Deploy → Manage deployments → New version"
           : "ยังไม่มีหน่วยบริการขอใช้งาน (หน่วยจะขึ้นที่นี่เมื่อกดเข้าสู่ระบบครั้งแรก)");
-      td.colSpan = 8;
+      td.colSpan = 9;
       tr.append(td);
       body.replaceChildren(tr);
       return;
@@ -1133,7 +1135,7 @@
       requested.append(el("span", "", thaiDate(l.requested)));
       const checked = el("td");
       checked.append(el("span", "", l.checked ? ago(l.checked) : "—"), el("small", "", l.checks ? `${nf.format(l.checks)} ครั้ง` : ""));
-      const machines = state.rows.filter((r) => r.hospcode === l.code).length;
+      const machines = state.rows.filter((r) => licenceOf(r) === l).length;
       const who = el("td");
       who.append(el("span", "", l.contact || "—"), el("small", "", l.phone));
       const act = el("td");
@@ -1145,7 +1147,7 @@
         box.append(renew);
       }
       act.append(box);
-      tr.append(unit, place, right, requested, checked, el("td", "num", nf.format(machines)), who, act);
+      tr.append(unit, el("td", "", l.app || "ทุกโปรแกรม"), place, right, requested, checked, el("td", "num", nf.format(machines)), who, act);
       return tr;
     }));
   }
@@ -1154,7 +1156,7 @@
     const box = el("div", "lic-actions");
     const pair = el("div", "lic-switch");
     pair.setAttribute("role", "group");
-    pair.setAttribute("aria-label", `สิทธิ์ของ ${l.unit}`);
+    pair.setAttribute("aria-label", `สิทธิ์ ${l.app || "ทุกโปรแกรม"} ของ ${l.unit}`);
     const on = l.status === "approved" && l.key !== "expired";
     const back = l.status === "suspended" && l.until && l.until >= state.today;   // ยังเหลือวัน: เปิดกลับโดยไม่เสียวันเดิม
     [["ใช้งานได้", "on", on, back ? "resume" : "approve"], ["ระงับ", "off", l.status === "suspended", "suspend"]].forEach(([word, tone, active, action]) => {
@@ -1180,24 +1182,26 @@
   }
   async function licenceCall(l, action, years) {
     if (state.demo) {
-      const item = state.demoLicences.find((x) => x.hospcode === l.code);
+      const item = state.demoLicences.find((x) => x.hospcode === l.code && x.app_name === l.app);
       if (action === "approve") Object.assign(item, { status: "approved", paid_until: nextUntil(l), approved_at: new Date().toISOString() });
       else item.status = action === "resume" ? "approved" : "suspended";
       return { ok: true, license: item };
     }
     const ref = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;   // one click = one change, even if sent twice
-    const data = await getJSON(endpoint(action, { hospcode: l.code, years: String(years || 1), ref }));
+    const data = await getJSON(endpoint(action, { hospcode: l.code, ...(l.app ? { app: l.app } : {}), years: String(years || 1), ref }));
     if (!data) throw new Error("Google Apps Script ตอบกลับไม่ถูกต้อง");
     return data;
   }
   async function licenceAction(l, action, box, where) {
     const renew = action === "approve" && l.status === "approved" && l.key !== "expired";
-    const machines = state.rows.filter((r) => r.hospcode === l.code);
+    const machines = state.rows.filter((r) => licenceOf(r) === l);
+    const name = l.app ? `${l.app} ของ ${l.unit}` : l.unit;
     const apps = [...new Set(machines.map((r) => r.app).filter(Boolean))].join(" และ ");
-    const scope = `${l.unit} (รหัส ${l.code})${machines.length ? `\nมีผลกับทุกเครื่องของหน่วยนี้: ${nf.format(machines.length)} เครื่อง${apps ? ` (${apps})` : ""}` : ""}`;
+    const scope = l.app ? `โปรแกรม: ${l.app}\n${l.unit} (รหัส ${l.code})${machines.length ? ` · ${nf.format(machines.length)} เครื่อง` : ""}\nโปรแกรมอื่นของหน่วยนี้ไม่เปลี่ยน`
+      : `${l.unit} (รหัส ${l.code})${machines.length ? `\nมีผลกับทุกเครื่องของหน่วยนี้: ${nf.format(machines.length)} เครื่อง${apps ? ` (${apps})` : ""}` : ""}`;
     const word = action === "resume" ? "เปิดให้ใช้งานต่อ" : action === "suspend" ? "ระงับการใช้งาน" : renew ? "ต่ออายุการใช้งาน 1 ปี" : "เปิดให้ใช้งาน 1 ปี";
     const question = action === "suspend"
-      ? `${word}\n${scope}\nหน่วยนี้จะเข้าสู่ระบบไม่ได้ และผู้ที่เปิดใช้อยู่จะถูกออกจากระบบภายใน 6 ชั่วโมง`
+      ? `${word}\n${scope}\nหน่วยนี้จะเข้าสู่ระบบ${l.app ? "โปรแกรมนี้" : ""}ไม่ได้ และผู้ที่เปิดใช้อยู่จะถูกออกจากระบบภายใน 6 ชั่วโมง`
       : `${word}\n${scope}\nใช้งานได้ถึง ${thaiDay(action === "resume" ? l.until : nextUntil(l))}${action === "resume" ? " (วันสุดท้ายเดิม)" : ""}`;
     if (!window.confirm(question)) return;
     const buttons = [...box.querySelectorAll("button")].filter((b) => !b.disabled);
@@ -1216,8 +1220,8 @@
         data = await licenceCall(l, "approve", years);
       }
       if (!data.ok) throw new Error(data.error || "Google Apps Script ตอบกลับไม่ถูกต้อง");
-      licenceMessage(action === "suspend" ? `ระงับ ${l.unit} แล้ว`
-        : `${renew ? "ต่ออายุ" : "เปิดให้ใช้งาน"} ${l.unit} แล้ว · ใช้งานได้ถึง ${thaiDay(data.license.paid_until)} · เครื่องของหน่วยเข้าสู่ระบบได้ทันที`, false, where);
+      licenceMessage(action === "suspend" ? `ระงับ ${name} แล้ว`
+        : `${renew ? "ต่ออายุ" : "เปิดให้ใช้งาน"} ${name} แล้ว · ใช้งานได้ถึง ${thaiDay(data.license.paid_until)} · เครื่องของหน่วยเข้าสู่ระบบได้ทันที`, false, where);
       await load();
     } catch (error) {
       licenceMessage(`ไม่สำเร็จ: ${error.message}`, true, where);
@@ -1433,12 +1437,12 @@
   function demoLicences() {
     const today = bangkokToday();
     const rows = demoRows();
-    const codes = [...new Map(rows.map((r) => [r.hospcode, r])).values()];
+    const codes = [...new Map(rows.map((r) => [`${r.hospcode}|${r.app_name}`, r])).values()];
     return codes.map((r, i) => {
       const kind = ["approved", "approved", "pending", "approved", "soon", "approved", "expired", "approved", "pending", "approved", "suspended", "approved"][i % 12];
       const until = kind === "soon" ? shiftDay(today, 0, 9 + i) : kind === "expired" ? shiftDay(today, 0, -(3 + i)) : kind === "pending" ? "" : shiftDay(today, 0, 60 + i * 11);
       return {
-        hospcode: r.hospcode, unit_name: r.unit_name, district: r.district, province: r.province, region: r.region,
+        hospcode: r.hospcode, app_name: r.app_name, unit_name: r.unit_name, district: r.district, province: r.province, region: r.region,
         status: kind === "soon" || kind === "expired" ? "approved" : kind, paid_until: kind === "suspended" ? shiftDay(today, 0, 120) : until,
         requested_at: r.first_seen, last_check: r.last_seen, check_count: 5 + i * 3, contact_name: r.contact_name, phone: r.phone,
       };
