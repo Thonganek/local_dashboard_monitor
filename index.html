@@ -147,7 +147,16 @@
   #lic-table tbody tr.is-pending td { background: #fffbeb; }
   .lic-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .btn.small { padding: 6px 12px; font-size: .86rem; border-bottom-width: 2px; }
-  .btn.quiet { color: #b91c1c; border-color: #fecaca; }
+  .lic-switch { display: inline-flex; border: 1.5px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
+  .lic-switch button { font: inherit; font-size: .86rem; font-weight: 800; padding: 6px 12px; border: 0; background: #fff; cursor: pointer; white-space: nowrap; }
+  .lic-switch button + button { border-left: 1.5px solid #cbd5e1; }
+  .lic-switch .on { color: #047857; }
+  .lic-switch .off { color: #b91c1c; }
+  .lic-switch .on.is-active { color: #fff; background: #047857; }
+  .lic-switch .off.is-active { color: #fff; background: #b91c1c; }
+  .lic-switch button:disabled { cursor: default; }
+  .lic-switch button:disabled:not(.is-active) { opacity: .55; cursor: wait; }
+  .lic-switch button:hover:not(:disabled), .lic-switch button:focus-visible { background: #eaf3ff; outline: 3px solid #93c5fd; outline-offset: -3px; }
   .btn:disabled { opacity: .55; cursor: wait; }
   .lic-message { margin: 0 0 10px; padding: 10px 14px; border-radius: 12px; font-weight: 700; background: #ecfdf5; border: 1.5px solid #a7f3d0; color: #065f46; }
   .lic-message.is-bad { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
@@ -226,7 +235,7 @@
   </section>
 
   <section class="card" id="lic-card">
-    <header class="card-head h-purple"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h2>สิทธิ์การใช้งานของหน่วยบริการ (อนุมัติ / ต่ออายุ)</h2><small id="lic-note"></small></header>
+    <header class="card-head h-purple"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h2>สิทธิ์การใช้งานของหน่วยบริการ (ใช้งานได้ / ระงับ)</h2><small id="lic-note"></small></header>
     <div class="card-body">
       <div class="table-tools"><span>หน่วยใหม่ขึ้นเป็น “รออนุมัติ” เมื่อกดเข้าสู่ระบบครั้งแรก และเข้าใช้งานไม่ได้จนกว่าจะอนุมัติ · สิทธิ์นับต่อหน่วย ใช้ร่วมกันทั้ง Local Dashboard และ Hospital Monitor · อนุมัติครั้งละ 1 ปี (ต่ออายุนับต่อจากวันสุดท้ายเดิม) · เลยวันสุดท้ายแล้วเข้าสู่ระบบไม่ได้</span></div>
       <p class="lic-message" id="lic-message" role="status" hidden></p>
@@ -272,7 +281,8 @@
   <section class="card">
     <header class="card-head h-blue"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></span><h2>รายการการติดตั้งทั้งหมด</h2><small id="table-note"></small></header>
     <div class="card-body">
-      <div class="table-tools"><span>กดหัวคอลัมน์เพื่อเรียง · กดแถวเพื่อดูรายละเอียดและประวัติการส่ง</span></div>
+      <div class="table-tools"><span>กดหัวคอลัมน์เพื่อเรียง · กดแถวเพื่อดูรายละเอียดและประวัติการส่ง · ปุ่มใช้งานได้ / ระงับ มีผลกับทุกเครื่องของหน่วยนั้น</span></div>
+      <p class="lic-message" id="table-message" role="status" hidden></p>
       <div class="table-wrap"><table id="table" aria-label="รายการการติดตั้ง"><thead></thead><tbody></tbody></table></div>
     </div>
   </section>
@@ -1054,12 +1064,22 @@
   }
 
   // ------------------------------------------------------------------ table
+  function licenceOf(r) { return state.licences.find((l) => l.code === r.hospcode); }
   const COLUMNS = [
     ["unit", "หน่วยบริการ", (r) => r.unit, (r) => { const td = el("td"); td.append(el("strong", "", r.unit), el("small", "", r.hospcode ? `รหัส ${r.hospcode}` : "ไม่ระบุรหัส")); return td; }],
     ["place", "ที่ตั้ง", (r) => `${r.province} ${r.district} ${r.subdistrict}`, (r) => { const td = el("td"); td.append(el("span", "", r.subdistrict ? `ต.${r.subdistrict}` : "—"), el("small", "", `${r.district ? `อ.${r.district} ` : ""}จ.${r.province}`)); return td; }],
     ["region", "เขต", (r) => Number(r.region) || 99, (r) => el("td", "num", r.region || "—")],
     ["app", "โปรแกรม", (r) => r.app, (r) => { const td = el("td"); td.append(el("span", "", r.app), el("small", "", r.version ? `รุ่น ${r.version}` : "")); return td; }],
     ["status", "สถานะ", (r) => STATUS[r.status].rank, (r) => { const td = el("td"); td.append(pill(STATUS[r.status])); return td; }],
+    ["licence", "สิทธิ์การใช้งาน", (r) => { const l = licenceOf(r); return l ? LICENCE[l.key].rank : 9; }, (r) => {
+      const td = el("td");
+      const l = licenceOf(r);
+      if (!l) { td.append(el("span", "", "—"), el("small", "", "ยังไม่ขอใช้งาน")); return td; }
+      td.append(licenceSwitch(l, "table-message"));
+      const day = l.status === "approved" && l.until ? `${l.key === "expired" ? "หมดเมื่อ" : "ถึง"} ${thaiDay(l.until)}` : LICENCE[l.key].label;
+      td.append(el("small", "", l.key === "expired" ? `หมดอายุ · ${day}` : day));
+      return td;
+    }],
     ["last", "ส่งล่าสุด", (r) => (r.last ? r.last.getTime() : 0), (r) => { const td = el("td"); td.append(pill(ACTIVITY[r.activity], ago(r.last)), el("small", "", thaiDate(r.last, true))); return td; }],
     ["models", "โมเดล", (r) => (r.dash ? -1 : r.modelCount), (r) => { if (r.dash) return el("td", "", "—"); const td = el("td"); td.append(el("strong", "", `${nf.format(r.modelCount)} ตัว`), el("small", "", r.models ? (r.models.length > 40 ? `${r.models.slice(0, 39)}…` : r.models) : "—")); return td; }],
     ["ram", "RAM", (r) => r.ram ?? -1, (r) => el("td", "num", r.ram != null ? `${nf1.format(r.ram)} GB` : "—")],
@@ -1117,57 +1137,91 @@
       const who = el("td");
       who.append(el("span", "", l.contact || "—"), el("small", "", l.phone));
       const act = el("td");
-      const box = el("div", "lic-actions");
-      const approveWord = l.status === "approved" && l.key !== "expired" ? "ต่ออายุ 1 ปี" : "อนุมัติ 1 ปี";
-      const approve = el("button", `btn small${l.key === "pending" || l.key === "expired" ? " primary" : ""}`, approveWord);
-      approve.type = "button";
-      approve.addEventListener("click", () => licenceAction(l, "approve", box));
-      box.append(approve);
-      if (l.status === "approved") {
-        const stop = el("button", "btn small quiet", "ระงับ");
-        stop.type = "button";
-        stop.addEventListener("click", () => licenceAction(l, "suspend", box));
-        box.append(stop);
+      const box = licenceSwitch(l, "lic-message");
+      if (l.status === "approved" && l.key !== "expired") {
+        const renew = el("button", "btn small", "ต่ออายุ 1 ปี");
+        renew.type = "button";
+        renew.addEventListener("click", () => licenceAction(l, "approve", box, "lic-message"));
+        box.append(renew);
       }
       act.append(box);
       tr.append(unit, place, right, requested, checked, el("td", "num", nf.format(machines)), who, act);
       return tr;
     }));
   }
-  function licenceMessage(message, bad) {
-    const box = $("lic-message");
-    box.textContent = message;
-    box.className = `lic-message${bad ? " is-bad" : ""}`;
-    box.hidden = !message;
+  /** ปุ่มคู่ "ใช้งานได้ | ระงับ" ของหนึ่งหน่วย: ปุ่มที่ตรงกับสถานะปัจจุบันถูกกดค้างไว้ */
+  function licenceSwitch(l, where) {
+    const box = el("div", "lic-actions");
+    const pair = el("div", "lic-switch");
+    pair.setAttribute("role", "group");
+    pair.setAttribute("aria-label", `สิทธิ์ของ ${l.unit}`);
+    const on = l.status === "approved" && l.key !== "expired";
+    const back = l.status === "suspended" && l.until && l.until >= state.today;   // ยังเหลือวัน: เปิดกลับโดยไม่เสียวันเดิม
+    [["ใช้งานได้", "on", on, back ? "resume" : "approve"], ["ระงับ", "off", l.status === "suspended", "suspend"]].forEach(([word, tone, active, action]) => {
+      const b = el("button", `${tone}${active ? " is-active" : ""}`, word);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(active));
+      b.disabled = active;
+      b.addEventListener("click", () => licenceAction(l, action, box, where));
+      pair.append(b);
+    });
+    // อยู่ในแถวที่กดแล้วเปิดรายละเอียด: การกดปุ่มต้องไม่เปิดหน้าต่างนั้น
+    ["click", "keydown"].forEach((name) => box.addEventListener(name, (event) => event.stopPropagation()));
+    box.append(pair);
+    return box;
   }
-  async function licenceAction(l, action, box) {
-    const renew = l.status === "approved" && l.key !== "expired";
-    const until = action === "approve" ? nextUntil(l) : "";
-    const question = action === "approve"
-      ? `${renew ? "ต่ออายุ" : "อนุมัติ"}การใช้งาน 1 ปี\n${l.unit} (รหัส ${l.code})\nใช้งานได้ถึง ${thaiDay(until)}`
-      : `ระงับการใช้งาน\n${l.unit} (รหัส ${l.code})\nหน่วยนี้จะเข้าสู่ระบบไม่ได้ และผู้ที่เปิดใช้อยู่จะถูกออกจากระบบภายใน 6 ชั่วโมง`;
+  function licenceMessage(message, bad, where) {
+    ["lic-message", "table-message"].forEach((id) => {
+      const box = $(id);
+      box.textContent = id === where ? message : "";
+      box.className = `lic-message${bad ? " is-bad" : ""}`;
+      box.hidden = id !== where || !message;
+    });
+  }
+  async function licenceCall(l, action, years) {
+    if (state.demo) {
+      const item = state.demoLicences.find((x) => x.hospcode === l.code);
+      if (action === "approve") Object.assign(item, { status: "approved", paid_until: nextUntil(l), approved_at: new Date().toISOString() });
+      else item.status = action === "resume" ? "approved" : "suspended";
+      return { ok: true, license: item };
+    }
+    const ref = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;   // one click = one change, even if sent twice
+    const data = await getJSON(endpoint(action, { hospcode: l.code, years: String(years || 1), ref }));
+    if (!data) throw new Error("Google Apps Script ตอบกลับไม่ถูกต้อง");
+    return data;
+  }
+  async function licenceAction(l, action, box, where) {
+    const renew = action === "approve" && l.status === "approved" && l.key !== "expired";
+    const machines = state.rows.filter((r) => r.hospcode === l.code);
+    const apps = [...new Set(machines.map((r) => r.app).filter(Boolean))].join(" และ ");
+    const scope = `${l.unit} (รหัส ${l.code})${machines.length ? `\nมีผลกับทุกเครื่องของหน่วยนี้: ${nf.format(machines.length)} เครื่อง${apps ? ` (${apps})` : ""}` : ""}`;
+    const word = action === "resume" ? "เปิดให้ใช้งานต่อ" : action === "suspend" ? "ระงับการใช้งาน" : renew ? "ต่ออายุการใช้งาน 1 ปี" : "เปิดให้ใช้งาน 1 ปี";
+    const question = action === "suspend"
+      ? `${word}\n${scope}\nหน่วยนี้จะเข้าสู่ระบบไม่ได้ และผู้ที่เปิดใช้อยู่จะถูกออกจากระบบภายใน 6 ชั่วโมง`
+      : `${word}\n${scope}\nใช้งานได้ถึง ${thaiDay(action === "resume" ? l.until : nextUntil(l))}${action === "resume" ? " (วันสุดท้ายเดิม)" : ""}`;
     if (!window.confirm(question)) return;
-    box.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+    const buttons = [...box.querySelectorAll("button")].filter((b) => !b.disabled);
+    buttons.forEach((b) => { b.disabled = true; });
     try {
-      let licence;
-      if (state.demo) {
-        const item = state.demoLicences.find((x) => x.hospcode === l.code);
-        if (action === "approve") Object.assign(item, { status: "approved", paid_until: until, approved_at: new Date().toISOString() });
-        else item.status = "suspended";
-        licence = item;
-      } else {
-        const ref = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;   // one click = one change, even if sent twice
-        const data = await getJSON(endpoint(action, { hospcode: l.code, years: "1", ref }));
-        if (!data || !data.ok) throw new Error((data && data.error) || "Google Apps Script ตอบกลับไม่ถูกต้อง");
-        licence = data.license;
+      let data = await licenceCall(l, action);
+      if (action === "resume" && !data.ok && /ไม่รู้จักคำสั่ง/.test(data.error || "")) {
+        // Web app ที่ยังไม่มีคำสั่ง resume (ก่อน Code.gs 1.4.0): อนุมัติใหม่ด้วยจำนวนปีที่น้อยที่สุดที่ไม่สั้นกว่าวันเดิม
+        let years = 1;
+        while (years < 5 && shiftDay(state.today, years, -1) < l.until) years += 1;
+        const until = shiftDay(state.today, years, -1);
+        if (!window.confirm(`Web app ยังเป็นรุ่นเก่า จึงเปิดกลับด้วยวันเดิม (${thaiDay(l.until)}) ไม่ได้\nเปิดให้ใช้งานถึง ${thaiDay(until)} แทนหรือไม่${until < l.until ? "\nวันนี้สั้นกว่าวันเดิม" : ""}`)) {
+          buttons.forEach((b) => { b.disabled = false; });
+          return;
+        }
+        data = await licenceCall(l, "approve", years);
       }
-      licenceMessage(action === "approve"
-        ? `${renew ? "ต่ออายุ" : "อนุมัติ"} ${l.unit} แล้ว · ใช้งานได้ถึง ${thaiDay(licence.paid_until)} · เครื่องของหน่วยเข้าสู่ระบบได้ทันที`
-        : `ระงับ ${l.unit} แล้ว`);
+      if (!data.ok) throw new Error(data.error || "Google Apps Script ตอบกลับไม่ถูกต้อง");
+      licenceMessage(action === "suspend" ? `ระงับ ${l.unit} แล้ว`
+        : `${renew ? "ต่ออายุ" : "เปิดให้ใช้งาน"} ${l.unit} แล้ว · ใช้งานได้ถึง ${thaiDay(data.license.paid_until)} · เครื่องของหน่วยเข้าสู่ระบบได้ทันที`, false, where);
       await load();
     } catch (error) {
-      licenceMessage(`ไม่สำเร็จ: ${error.message}`, true);
-      box.querySelectorAll("button").forEach((b) => { b.disabled = false; });
+      licenceMessage(`ไม่สำเร็จ: ${error.message}`, true, where);
+      buttons.forEach((b) => { b.disabled = false; });
     }
   }
 
